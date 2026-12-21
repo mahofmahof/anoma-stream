@@ -9,9 +9,10 @@ export const DEPLOYMENT_CONFIG = {
   rpcUrl: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545',
   explorerBaseUrl: 'https://testnet.bscscan.com',
   contractName: 'AnomaStreamVault',
-  contractAddress: '0x0000000000000000000000000000000000000000',
-  deployTxHash: '',
-  deployed: false,
+  contractAddress: '0x12b1ec9426239a86A5675e93389263E2D935d6dD',
+  deployTxHash: '0xf32471e8198c000510639596a2d4add48ae4d8f32e9ee373904d89552bc931ba',
+  liveStreamTxHash: '0x6fb2434e34b2a363c8290f6e065fe624392bd786fbb0161be6963c36c04f0927',
+  deployed: true,
   anomaPayTrack: 'AnomaPay Track — Onchain Privacy Made Easy ($10,000)',
 };
 
