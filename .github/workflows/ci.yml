@@ -1,0 +1,45 @@
+name: CI — Foundry, Lean 4 & Frontend
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  foundry:
+    name: Foundry Unit & Fuzz Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Run forge test
+        working-directory: contracts
+        run: forge test -vv
+
+  lean4:
+    name: Lean 4 Formal Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & verify Lean 4 proofs
+        working-directory: formal
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean AnomaStreamProof.lean
+
+  frontend:
+    name: Vite Frontend Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & build
+        working-directory: app
+        run: |
+          npm ci || npm install
+          npm run build
