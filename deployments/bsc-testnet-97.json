@@ -1,0 +1,16 @@
+{
+  "chainId": 97,
+  "network": "BNB Smart Chain Testnet",
+  "rpc": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+  "explorer": "https://testnet.bscscan.com",
+  "deployer": "0xE25D3ed9f271c42543B53dd4C6748eC910033caE",
+  "contract": "AnomaStreamVault",
+  "address": "0xf4487b4cCE194409f3f24c3AFFA4cdf90Ff5fD9b",
+  "deployTx": "0x72dc05dc809f1599b3cbfdefb9489d0071a1a553f904471dd3807810c5c87c16",
+  "createStreamTx": "0x6c298724407a648bb39e6c338a2acf27cdf31c2cb32dc79d0d24d487bc5c19a2",
+  "createStreamBlock": 150785969,
+  "commitment": "0xda08e284bd4a4599d0edc615a20b4cd808ae31ad85751ff44c05f193851b715a",
+  "nullifierHash": "0x7d8de4de4938bb07a423f251ac9f96230cb536d9db995158266dabf1dcc88364",
+  "totalAmountTBNB": "0.0004",
+  "deployedAt": "2026-12-26T19:53:04.395Z"
+}

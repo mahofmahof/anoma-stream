@@ -125,3 +125,15 @@ Deployment metadata is centralized in `app/src/config.js`:
 - **Network**: BNB Smart Chain Testnet (`chainId: 97`)
 - **Contract**: `AnomaStreamVault` (`contracts/src/AnomaStreamVault.sol`)
 - **Address and deploy transaction**: See `app/src/config.js` for configured metadata.
+
+---
+
+## Live BSC Testnet (Chain ID `97`) Deployment
+
+| Step | Details | BscScan Testnet |
+|---|---|---|
+| **Contract** | `AnomaStreamVault` | [`0xf4487b4cCE194409f3f24c3AFFA4cdf90Ff5fD9b`](https://testnet.bscscan.com/address/0xf4487b4cCE194409f3f24c3AFFA4cdf90Ff5fD9b) |
+| **Deploy TX** | Solidity `0.8.24` (`--optimize-runs 200`) | [`0x72dc05dc...87c16`](https://testnet.bscscan.com/tx/0x72dc05dc809f1599b3cbfdefb9489d0071a1a553f904471dd3807810c5c87c16) |
+| **`createShieldedStream` TX** | `0.0004 tBNB`, 4 epochs × 1d, block `150785969` | [`0x6c298724...19a2`](https://testnet.bscscan.com/tx/0x6c298724407a648bb39e6c338a2acf27cdf31c2cb32dc79d0d24d487bc5c19a2) |
+
+Full deployment metadata lives in [`deployments/bsc-testnet-97.json`](deployments/bsc-testnet-97.json).
