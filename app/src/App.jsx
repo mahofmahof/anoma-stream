@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ethers } from 'ethers';
+import JudgeDemo from './JudgeDemo.jsx';
 import { DEPLOYMENT_CONFIG, ANOMA_STREAM_VAULT_ABI } from './config.js';
 import {
   randomBytes32Hex,
@@ -314,16 +315,17 @@ export default function App() {
         <section className="hero">
           <div>
             <h1>
-              Shielded Recurring Streams, <span>Zero Payroll Graph Leakage</span>
+              Shielded Recurring Streams, <span>Recipient Hidden at Creation</span>
             </h1>
             <p>
               Stream recurring contributor payroll, private grants, and autonomous AI-agent compute payments on BNB
-              Smart Chain using AnomaPay shielded intent commitments. On-chain storage records only{' '}
-              <span className="mono">keccak256(secret, recipientHint, salt)</span> — never exposing recipients until
-              selective-disclosure epoch claim.
+              Smart Chain using AnomaPay shielded intent commitments. The deposit and schedule stay public, but the
+              recipient is not disclosed until the first epoch claim.
             </p>
           </div>
         </section>
+
+        <JudgeDemo />
 
         <section className="metrics-row">
           <div className="metric-card">

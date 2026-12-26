@@ -1,4 +1,4 @@
-name: CI — Foundry, Lean 4 & Frontend
+name: CI — Foundry, Lean 4, SDK & Frontend
 
 on:
   push:
@@ -31,15 +31,33 @@ jobs:
           lean AnomaStreamProof.lean
 
   frontend:
-    name: Vite Frontend Build
+    name: Frontend Tests & Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install & build
+      - name: Install, test & build
         working-directory: app
         run: |
-          npm ci || npm install
+          npm ci
+          npm test
           npm run build
+
+  sdk:
+    name: TypeScript SDK Build & Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: node --test

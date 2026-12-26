@@ -6,3 +6,5 @@ contracts/cache/
 *.log
 .DS_Store
 app/dist/
+
+sdk/dist/

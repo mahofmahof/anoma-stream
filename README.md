@@ -6,6 +6,14 @@ Built for the **BNB Chain Privacy Hackathon — AnomaPay Track ($10,000, "Onchai
 
 ---
 
+## Judge Guide (60 seconds)
+
+1. **0–15s · See the privacy tradeoff.** Open the [live demo](https://mahofmahof.github.io/anoma-stream/) and click **Run 15s Judge Demo**. Compare public payroll with a client-side shielded commitment, watch a replayed relayer claim fail, then see a 10-wei deposit settle as 3 paid + 3 still claimable + 4 refunded. No wallet required.
+2. **15–40s · Try it yourself.** In **Shielded Stream Composer**, pick Payroll and load the intent into the simulator. Advance time to vest two epochs, claim one, then cancel. Claim the remaining vested epoch and inspect its viewing-key receipt.
+3. **40–60s · Check the guarantees.** Open **Formal Verification & Deployment** for the vault invariants. Use the [TypeScript SDK](sdk/README.md) to reproduce the exact wei math locally.
+
+The recipient is hidden **at stream creation**, not after claiming: the deposit and schedule are public throughout, and a claim reveals the recipient and commitment preimage in transaction calldata. The walkthrough and its receipts are local simulations, not on-chain proofs.
+
 ## Problem
 
 Onchain recurring payments (contributor payroll, grants, and autonomous AI-agent compute metering) leak sensitive financial relationships the moment a stream is created:
@@ -22,9 +30,9 @@ Onchain recurring payments (contributor payroll, grants, and autonomous AI-agent
    - `recipientHint = keccak256(abi.encodePacked(recipient))`
    - `commitment = keccak256(abi.encodePacked(secret, recipientHint, nullifierHash))`
    - An **AnomaApp SDK-compatible Shielded Intent JSON payload** ready for off-chain private handoff to the recipient.
-2. **Zero On-Chain Recipient Storage**: `createShieldedStream(...)` stores only `(commitment, nullifierHash, totalAmount, startTime, endTime, interval)` on BNB Smart Chain. No recipient address is ever written to storage or emitted at creation time.
+2. **Zero On-Chain Recipient Storage**: `createShieldedStream(...)` stores the commitment and salt alongside public creator, deposit, schedule, and accounting fields. The recipient is not stored or emitted at creation time.
 3. **Per-Epoch Selective-Disclosure Claims**: As each epoch vests, the recipient (or a gas-sponsoring relayer) calls `claimStreamEpoch(streamId, epochIndex, secret, recipientNullifier, recipient)` where `recipientNullifier = keccak256(streamId, epochIndex, secret)`.
-   - The vault verifies the commitment preimage and consumes `recipientNullifier`, preventing any double-claim while generating a selective-disclosure viewing-key receipt for optional tax/compliance auditing.
+   - The vault verifies the commitment preimage and consumes `recipientNullifier`, preventing double-claims. The frontend simulator generates an optional viewing-key receipt; the vault itself emits a claim event.
 4. **Safe Unvested Cancellation**: `cancelStream(streamId)` refunds strictly the **unvested** balance to the creator (`totalAmount - vestedAmount`), guaranteeing that already-vested epochs remain protected and claimable by the recipient with zero dust loss.
 
 ---
@@ -33,7 +41,7 @@ Onchain recurring payments (contributor payroll, grants, and autonomous AI-agent
 
 | Property | Enforcement Mechanism |
 | :--- | :--- |
-| **Hidden Payroll Graph** | On-chain storage holds only `keccak256(secret, recipientHint, salt)`; recipient is never stored in `Stream`. |
+| **Recipient Hidden at Creation** | The vault stores `keccak256(secret, recipientHint, salt)` rather than the recipient; claims reveal the recipient. |
 | **No Double-Claims** | Dual tracking via `epochClaimed[streamId][epochIndex]` and unique `usedNullifiers[keccak256(streamId, epochIndex, secret)]`. |
 | **Relayer-Friendly Claims** | Any address can submit `claimStreamEpoch`, but funds always route strictly to the commitment-bound `recipient`. |
 | **Solvency & Zero Dust** | Final epoch absorbs integer division remainder (`base + totalAmount % totalEpochs`); `claimed + refunded <= totalAmount` holds unconditionally. |
@@ -92,9 +100,22 @@ The interactive React + Vite frontend lives in `app/` (configured with `base: '/
 
 ```bash
 cd app
-npm install
+npm ci
+npm test        # judge demo model tests
 npm run dev     # local dev server
 npm run build   # production build -> app/dist
+```
+
+## TypeScript SDK (`@anomastream/sdk`)
+
+Exact `bigint` vesting, payouts, and cancellation refunds, plus viewing-key receipt shape validation. It has no runtime dependencies. See [`sdk/README.md`](sdk/README.md) for local packaging and use.
+
+```ts
+import { cancelRefund, epochPayout } from '@anomastream/sdk';
+
+const schedule = { totalAmount: 10n, startTime: 100n, endTime: 130n, interval: 10n };
+epochPayout(schedule, 2n);   // 4n wei: the final epoch gets the remainder
+cancelRefund(schedule, 120n); // 4n wei: 6n stays vested
 ```
 
 ## BSC Testnet Deployment
@@ -103,5 +124,4 @@ Deployment metadata is centralized in `app/src/config.js`:
 
 - **Network**: BNB Smart Chain Testnet (`chainId: 97`)
 - **Contract**: `AnomaStreamVault` (`contracts/src/AnomaStreamVault.sol`)
-- **Address**: Pending live broadcast (configured in `app/src/config.js`)
-- **Deploy TX**: Pending live broadcast (configured in `app/src/config.js`)
+- **Address and deploy transaction**: See `app/src/config.js` for configured metadata.
